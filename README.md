@@ -13,7 +13,7 @@ developed and maintained by [Forward Education](https://forwardedu.com).
 
 ### ~ reminder
 
-![works with micro:bit V2 only image](/static/v2/v2-only.png)
+![works with micro:bit V2 only image](https://makecode.microbit.org/static/v2/v2-only.png)
 
 The breakout board works with **micro:bit V2 only**.
 
