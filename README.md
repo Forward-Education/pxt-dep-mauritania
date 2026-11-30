@@ -29,7 +29,7 @@ The FIFA board works with **micro:bit V2 only**.
 | 1 × relay port | A device to switch on and off | Motors |
 | 4 × Jacdac ports | The kit's Jacdac modules (below), or any Jacdac module | Sensors, Buttons |
 | 5-pin header | Up to 3 extra on/off signals | Sensors → more |
-| 4-pin header | I2C devices — use the micro:bit's own I2C blocks | — |
+| 4-pin header | I2C devices (use the micro:bit's own I2C blocks), or a NeoPixel strip | — / Lights |
 | Battery | 1S LiPo, charges over USB | Sensors |
 
 > The Jacdac ports are powered from the board's battery. Plug in Jacdac modules,
@@ -336,13 +336,21 @@ resets itself).
 
 ### Lights
 
-NeoPixel blocks drive a strip plugged into the 3-pin header.
+NeoPixel blocks drive a strip plugged into the 3-pin header, or into the
+4-pin header.
 
 ```sig
-fwdLights.initStrip(8)
+fwdLights.initStrip(8, FwdFifaStripHeader.ThreePin)
 ```
-Set up the strip. Brightness starts at 25 % so that a long strip stays inside
-the header's power budget.
+Set up the strip and choose the header it is plugged into. Brightness starts at
+25 % so that a long strip stays inside the header's power budget.
+
+**Strip on the 4-pin header.** Plug the strip onto the bottom three pins of the
+4-pin header (data, +, −) and leave the top pin empty. This frees the 3-pin
+header for a servo, so a strip and a Dupont servo can be used together. The
+catch: once the strip has been lit there, the micro:bit's I2C stops working
+until the micro:bit restarts, so the **5-pin header** blocks and any I2C device
+can't be used in the same program.
 
 ```sig
 fwdLights.setAllPixels(0x00ff00)
@@ -374,7 +382,7 @@ fwdLights.rgb(255, 128, 0)
 ```
 Make a color from red/green/blue parts (under Lights → more).
 
-> The 3-pin header supplies about half an amp. That lights roughly 8 pixels at
+> The three headers share about half an amp. That lights roughly 8 pixels at
 > full-brightness white, or around 30 at the default brightness. Going over
 > that dims the strip; it can't harm the board.
 

@@ -70,7 +70,19 @@ namespace fwdSensors {
     // A failed transfer means the chip has gone (usually SW1 switched off).
     // Forget it, so it is identified and reset again when it comes back —
     // it will have lost its settings anyway.
+    // When the NeoPixel strip runs on the 4-pin header it drives SDA (P20) as a
+    // plain output, and the micro:bit's I2C no longer works until it restarts.
+    // An I2C call then stalls the program for many seconds before failing
+    // (bench, 2026-11-30), so fail at once instead.
+    function busTaken(): boolean {
+        return fwdLights._stripPin() === DigitalPin.P20
+    }
+
     function writeReg(reg: number, value: number): boolean {
+        if (busTaken()) {
+            _chip = CHIP_NONE
+            return false
+        }
         const ok =
             pins.i2cWriteBuffer(
                 ADDR,
@@ -82,6 +94,10 @@ namespace fwdSensors {
 
     // -1 if the chip did not answer.
     function readReg(reg: number): number {
+        if (busTaken()) {
+            _chip = CHIP_NONE
+            return -1
+        }
         if (
             pins.i2cWriteBuffer(ADDR, pins.createBufferFromArray([reg]), true) !== 0
         ) {
@@ -92,6 +108,7 @@ namespace fwdSensors {
     }
 
     function present(): boolean {
+        if (busTaken()) return false
         return pins.i2cWriteBuffer(ADDR, pins.createBufferFromArray([0x00])) === 0
     }
 

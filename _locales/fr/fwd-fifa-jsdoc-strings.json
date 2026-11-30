@@ -1,6 +1,8 @@
 {
+  "FwdFifaStripHeader": "Le connecteur sur lequel la bande NeoPixel est branchée.",
   "fwdLights.clearPixels": "Éteint tous les pixels.",
-  "fwdLights.initStrip": "Configure la bande NeoPixel branchée sur le connecteur 3 broches.\nLa luminosité est limitée à 25 % au départ pour respecter le budget de puissance du connecteur.",
+  "fwdLights.initStrip": "Configure la bande NeoPixel et indique sur quel connecteur elle est branchée.\nLa luminosité est limitée à 25 % au départ pour respecter le budget de puissance du connecteur.\nSur le connecteur 4 broches, la bande libère le connecteur 3 broches pour un servomoteur, mais\nle connecteur 5 broches et les appareils I2C cessent alors de fonctionner jusqu'au redémarrage du micro:bit.",
+  "fwdLights.initStrip|param|header": "le connecteur 3 broches (par défaut) ou le connecteur 4 broches",
   "fwdLights.initStrip|param|numPixels": "le nombre de pixels de la bande",
   "fwdLights.rgb": "Crée une couleur à partir de ses composantes rouge, verte et bleue (avancé).",
   "fwdLights.rgb|param|blue": "composante bleue, 0-255",

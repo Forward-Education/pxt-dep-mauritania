@@ -1,5 +1,6 @@
 /**
- * FIFA breakout — NeoPixels on the 3-pin aux header (P2).
+ * FIFA breakout — NeoPixels on the 3-pin aux header (P2), or on the 4-pin
+ * I2C header (SDA = P20).
  *
  * Self-contained strip driver on the low-level ws2812b package (no extra
  * toolbox drawer), so all pixel blocks live under the Lights category.
@@ -7,10 +8,29 @@
  * The header supply (HEADER_3V3) is current-limited to ~500 mA by the board's
  * TPS2553: ~8 pixels at full white, ~25-30 at the default capped brightness.
  * Overload folds the header supply back safely (lights dim, board unaffected).
+ *
+ * 4-pin header option (bench-tested on REV_E 2026-11-30): the strip plugs onto
+ * J8 pins 2-4 (SDA, 3.3 V, GND; pin 1 SCL left empty), which frees the 3-pin
+ * header for a Dupont servo. SDA has the same 220 ohm + TVS front end as P2.
+ * Cost: once the strip has been driven on P20, the micro:bit's I2C stops
+ * working until the micro:bit restarts (the expander stopped answering on the
+ * bench, and a reset restored it). So in that mode the 5-pin header blocks and
+ * any I2C device cannot be used in the same program. A strip merely plugged in
+ * there does not disturb I2C.
  */
 
+/**
+ * Which header the NeoPixel strip is plugged into.
+ */
+enum FwdFifaStripHeader {
+    //% block="3-pin header"
+    ThreePin = 0,
+    //% block="4-pin header"
+    FourPin = 1,
+}
+
 namespace fwdLights {
-    const PIN = DigitalPin.P2
+    let _pin = DigitalPin.P2
     const DEFAULT_BRIGHTNESS = 64 // ~25% — keeps ~30 px inside the 0.5 A budget
 
     let _buf: Buffer = null
@@ -26,7 +46,7 @@ namespace fwdLights {
         const out = pins.createBuffer(_numPixels * 3)
         for (let i = 0; i < _numPixels * 3; i++)
             out[i] = Math.idiv(_buf[i] * _brightness, 255)
-        ws2812b.sendBuffer(out, PIN)
+        ws2812b.sendBuffer(out, _pin)
     }
 
     function setPixelRaw(index: number, color: number): void {
@@ -38,19 +58,32 @@ namespace fwdLights {
     }
 
     /**
-     * Set up the NeoPixel strip plugged into the 3-pin header.
+     * Set up the NeoPixel strip and say which header it is plugged into.
      * Brightness starts capped at 25% to stay inside the header power budget.
+     * On the 4-pin header the strip frees the 3-pin header for a servo, but
+     * the 5-pin header and I2C devices then stop working until the micro:bit
+     * restarts.
      * @param numPixels how many pixels are on the strip
+     * @param header the 3-pin header (default) or the 4-pin header
      */
     //% group="NeoPixels"
-    //% block="set up NeoPixel strip with $numPixels pixels"
+    //% block="set up NeoPixel strip on $header with $numPixels pixels"
     //% blockId=fwd_fifa_strip_setup
     //% numPixels.min=1 numPixels.max=64 numPixels.defl=8
+    //% header.defl=FwdFifaStripHeader.ThreePin
     //% weight=99
-    export function initStrip(numPixels: number): void {
+    export function initStrip(numPixels: number, header: FwdFifaStripHeader = FwdFifaStripHeader.ThreePin): void {
+        _pin = header == FwdFifaStripHeader.FourPin ? DigitalPin.P20 : DigitalPin.P2
         _numPixels = Math.constrain(numPixels | 0, 1, 64)
         _buf = pins.createBuffer(_numPixels * 3)
         apply()
+    }
+
+    /**
+     * Which pin the strip is driven on (internal — no block).
+     */
+    export function _stripPin(): DigitalPin {
+        return _buf ? _pin : null
     }
 
     /**
