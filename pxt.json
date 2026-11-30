@@ -1,6 +1,6 @@
 {
     "name": "fwd-fifa",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "description": "Forward Education FIFA breakout board for micro:bit V2 - encoded DC motors, GPIO expander, NeoPixels, and Jacdac",
     "license": "MIT",
     "dependencies": {
@@ -25,6 +25,8 @@
         "motors.ts",
         "drive.ts",
         "encoders.ts",
+        "encoders.cpp",
+        "shims.d.ts",
         "expander.ts",
         "lights.ts",
         "brain.ts",

@@ -53,8 +53,13 @@ namespace fwdMotors {
     // wheel's coast-down count upwards.
     export const _direction: { [key: number]: number } = { 1: 0, 2: 0 }
 
+    // Whether the motor is being driven right now. While it is, the encoders
+    // sign their counts from _direction; while it isn't (stopped, coasting,
+    // turned by hand) they read the B channel instead (see encoders.ts).
+    export const _driven: { [key: number]: boolean } = { 1: false, 2: false }
+
     // Mirror-mounted motors: flip the pins, not the logical direction.
-    const _reversed: { [key: number]: boolean } = { 1: false, 2: true }
+    export const _reversed: { [key: number]: boolean } = { 1: false, 2: true }
 
     function digitalHigh(pin: AnalogPin): void {
         pins.digitalWritePin(<number>pin, 1)
@@ -87,6 +92,7 @@ namespace fwdMotors {
             return
         }
         fwdMotors._direction[motor] = speed > 0 ? 1 : -1
+        fwdMotors._driven[motor] = true
         // slow decay: drive pin held high, other pin PWMed with inverted duty
         const duty = Math.idiv((100 - Math.abs(speed)) * 1023, 100)
         if ((speed > 0) !== _reversed[motor]) {
@@ -112,6 +118,7 @@ namespace fwdMotors {
     //% weight=90
     export function setReversed(motor: FwdFifaMotor, reversed: boolean): void {
         _reversed[motor] = reversed
+        fwdSensors._syncReversed(motor)
     }
 
     /**
@@ -129,6 +136,7 @@ namespace fwdMotors {
         mode: FwdFifaStopMode = FwdFifaStopMode.Brake
     ): void {
         const p = motorPins(motor)
+        fwdMotors._driven[motor] = false
         if (mode === FwdFifaStopMode.Brake) {
             digitalHigh(p.in1)
             digitalHigh(p.in2)
