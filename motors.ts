@@ -118,7 +118,6 @@ namespace fwdMotors {
     //% weight=90
     export function setReversed(motor: FwdFifaMotor, reversed: boolean): void {
         _reversed[motor] = reversed
-        fwdSensors._syncReversed(motor)
     }
 
     /**
