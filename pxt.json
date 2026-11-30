@@ -1,7 +1,7 @@
 {
-    "name": "fwd-fifa",
-    "version": "0.1.13",
-    "description": "Forward Education FIFA breakout board for micro:bit V2 - encoded DC motors, GPIO expander, NeoPixels, and Jacdac",
+    "name": "dep-mauritania",
+    "version": "0.2.0",
+    "description": "Digital Education Programme (DEP) Mauritania robotics breakout board for micro:bit V2: encoded DC motors, servos, NeoPixels, GPIO header and Jacdac",
     "license": "MIT",
     "dependencies": {
         "core": "*",
@@ -29,10 +29,11 @@
         "lights.ts",
         "brain.ts",
         "servos.ts",
-        "_locales/fr/fwd-fifa-jsdoc-strings.json",
-        "_locales/fr/fwd-fifa-strings.json",
-        "_locales/ar/fwd-fifa-jsdoc-strings.json",
-        "_locales/ar/fwd-fifa-strings.json"
+        "dep.ts",
+        "_locales/fr/dep-mauritania-jsdoc-strings.json",
+        "_locales/fr/dep-mauritania-strings.json",
+        "_locales/ar/dep-mauritania-jsdoc-strings.json",
+        "_locales/ar/dep-mauritania-strings.json"
     ],
     "testFiles": [
         "test.ts"
@@ -41,7 +42,20 @@
         "namespaces": {
             "modules": "hidden"
         },
-        "blocks": {}
+        "blocks": {
+            "fwd_sonar_get_distance": "hidden",
+            "fwd_sonar_is_past_threshold": "hidden",
+            "fwd_line_sensor_state": "hidden",
+            "fwd_line_is_line_sensor_state": "hidden",
+            "fwd_dial_position": "hidden",
+            "fwd_lcd_initialize": "hidden",
+            "fwd_lcd_round": "hidden",
+            "fwd_lcd_clear_screen": "hidden",
+            "fwd_lcd_print_line_string": "hidden",
+            "fwd_lcd_print_quadrant_string": "hidden",
+            "fwd_lcd_print_line_number": "hidden",
+            "fwd_lcd_print_quadrant_number": "hidden"
+        }
     },
     "supportedTargets": [
         "microbit"

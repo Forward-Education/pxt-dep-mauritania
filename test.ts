@@ -25,39 +25,39 @@ fwdLights.setPixel(0, fwdLights.rgb(255, 0, 0))
 fwdLights.rotatePixels(1)
 fwdLights.clearPixels()
 
-fwdMotors.setMotorSpeed(FwdFifaMotor.M1, 50)
-fwdMotors.setMotorSpeed(FwdFifaMotor.M2, -50)
+fwdMotors.setMotorSpeed(FwdDepMotor.M1, 50)
+fwdMotors.setMotorSpeed(FwdDepMotor.M2, -50)
 fwdMotors.tank(30, 30)
-fwdMotors.setReversed(FwdFifaMotor.M2, true)
-fwdMotors.stopMotor(FwdFifaMotor.M1, FwdFifaStopMode.Coast)
+fwdMotors.setReversed(FwdDepMotor.M2, true)
+fwdMotors.stopMotor(FwdDepMotor.M1, FwdDepStopMode.Coast)
 fwdMotors.stopAll()
 
 fwdMotors.setDistancePerRotation(21.36)
 fwdMotors.setWheelSpacing(13.5)
 fwdMotors.setDriveSpeed(40)
-fwdMotors.driveFor(FwdFifaDirection.Forward, 20, FwdFifaMoveUnit.Cm)
-fwdMotors.driveFor(FwdFifaDirection.Backward, 2, FwdFifaMoveUnit.Rotations)
-fwdMotors.driveFor(FwdFifaDirection.Forward, 1, FwdFifaMoveUnit.Seconds)
-fwdMotors.turnFor(FwdFifaTurn.Right, 90)
-fwdMotors.startDriving(FwdFifaDirection.Forward)
+fwdMotors.driveFor(FwdDepDirection.Forward, 20, FwdDepMoveUnit.Cm)
+fwdMotors.driveFor(FwdDepDirection.Backward, 2, FwdDepMoveUnit.Rotations)
+fwdMotors.driveFor(FwdDepDirection.Forward, 1, FwdDepMoveUnit.Seconds)
+fwdMotors.turnFor(FwdDepTurn.Right, 90)
+fwdMotors.startDriving(FwdDepDirection.Forward)
 fwdMotors.stopDriving()
 
-fwdMotors.servoPort1.setType(FwdFifaServoType.Positional180)
+fwdMotors.servoPort1.setType(FwdDepServoType.Positional180)
 fwdMotors.servoPort1.setAngle(90)
-fwdMotors.servoPort2.setType(FwdFifaServoType.Continuous)
+fwdMotors.servoPort2.setType(FwdDepServoType.Continuous)
 fwdMotors.servoPort2.runAt(50)
 fwdMotors.servoPort2.release()
 fwdMotors.servoPort3.setAngle(135)
 fwdMotors.servoPort1.release()
 
-fwdMotors.setHeaderServoType(FwdFifaServoType.Positional180)
+fwdMotors.setHeaderServoType(FwdDepServoType.Positional180)
 fwdMotors.setHeaderServoAngle(90)
 fwdMotors.runHeaderServo(-30)
 fwdMotors.releaseHeaderServo()
 fwdMotors.setRelay(true)
 
-fwdSensors.expanderPullUp(FwdFifaExpanderPin.P1, true)
-fwdSensors.expanderWrite(FwdFifaExpanderPin.P2, 1)
+fwdSensors.expanderPullUp(FwdDepExpanderPin.P1, true)
+fwdSensors.expanderWrite(FwdDepExpanderPin.P2, 1)
 
 // Advanced raw register access. Register numbers are the MCP23017's
 // (REV_A-C, IOCON.BANK = 0): make port B an output, drive it high, read it
@@ -69,24 +69,24 @@ fwdSensors.expanderRegWrite(0x15, 0xff) // OLATB  = all high
 serial.writeValue("gpiob", fwdSensors.expanderRegRead(0x13)) // GPIOB
 
 basic.forever(() => {
-    serial.writeValue("enc1", fwdSensors.encoderCount(FwdFifaEncoder.M1))
-    serial.writeValue("rpm2", fwdSensors.speedRPM(FwdFifaEncoder.M2))
-    serial.writeValue("gpa0", fwdSensors.expanderRead(FwdFifaExpanderPin.P1))
+    serial.writeValue("enc1", fwdSensors.encoderCount(FwdDepEncoder.M1))
+    serial.writeValue("rpm2", fwdSensors.speedRPM(FwdDepEncoder.M2))
+    serial.writeValue("gpa0", fwdSensors.expanderRead(FwdDepExpanderPin.P1))
     serial.writeValue("i2c", fwdSensors.expanderConnected() ? 1 : 0)
     serial.writeValue("vbat", fwdSensors.batteryVoltage())
     basic.pause(500)
 })
 
 input.onButtonPressed(Button.A, () => {
-    fwdSensors.resetEncoder(FwdFifaEncoder.M1)
-    fwdSensors.resetEncoder(FwdFifaEncoder.M2)
+    fwdSensors.resetEncoder(FwdDepEncoder.M1)
+    fwdSensors.resetEncoder(FwdDepEncoder.M2)
     basic.showNumber(fwdSensors.batteryLevel())
 })
 
 // FIFA kit modules, bundled from pxt-fwd-modules v1.2.1 and pxt-dpad v0.1.1
 fwdSensors.lcd1.printLineString("FIFA kit", 1)
 fwdSensors.dpad1.fwdOnPressed(FwdDpadDirection.Up, () => {
-    fwdMotors.driveFor(FwdFifaDirection.Forward, 10, FwdFifaMoveUnit.Cm)
+    fwdMotors.driveFor(FwdDepDirection.Forward, 10, FwdDepMoveUnit.Cm)
 })
 fwdButtons.dial1.onRotated(fwdEnums.ClockwiseCounterclockwise.Clockwise, () => {
     fwdSensors.lcd1.printLineNumber(fwdButtons.dial1.position(), 2)
@@ -98,3 +98,15 @@ basic.forever(() => {
     serial.writeValue("soil", fwdSensors.moisture1.moistureLevel())
     basic.pause(500)
 })
+
+// DEP-only blocks (dep.ts)
+basic.showNumber(fwdSensors.sonarDistanceCm(fwdSensors.sonar1))
+if (fwdSensors.sonarIsPastCm(fwdSensors.sonar1, fwdEnums.OverUnder.Under, 20)) basic.showIcon(IconNames.No)
+if (fwdSensors.lineDetected(fwdSensors.line1)) basic.showIcon(IconNames.Yes)
+fwdButtons.resetDial(fwdButtons.dial1)
+fwdButtons.setDialPosition(fwdButtons.dial1, 5)
+basic.showNumber(fwdButtons.dialPosition(fwdButtons.dial1))
+depDisplay.initializeLcd()
+depDisplay.lcdPrintLineString("DEP", 1, fwdSensors.lcd1)
+depDisplay.lcdPrintQuadrantNumber(depDisplay.round(3.14159, 2), 2, fwdSensors.lcd1)
+depDisplay.lcdClear(fwdSensors.lcd1)

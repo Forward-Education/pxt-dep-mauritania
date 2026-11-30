@@ -1,21 +1,21 @@
-# fwd-fifa
+# dep-mauritania
 
-MakeCode extension for the Forward Education **FIFA breakout board** — a
+MakeCode extension for the **DEP Mauritania breakout board**, a
 circular, battery-powered robotics hub for the BBC micro:bit.
 
 Slot a micro:bit into the board's edge connector and it gains motors, servos,
 a relay, lights and sensor ports, all powered from the onboard rechargeable
 battery. Everything is programmed from MakeCode with the blocks below.
 
-The FIFA breakout board is distributed by the FIFA Foundation as part of its
-Digital Education Programme and is not sold separately. This extension is
+The breakout board is part of the Digital Education Programme (DEP) robotics
+kit and is not sold separately. This extension is
 developed and maintained by [Forward Education](https://forwardedu.com).
 
 ### ~ reminder
 
 ![works with micro:bit V2 only image](/static/v2/v2-only.png)
 
-The FIFA board works with **micro:bit V2 only**.
+The breakout board works with **micro:bit V2 only**.
 
 ### ~
 
@@ -23,14 +23,14 @@ The FIFA board works with **micro:bit V2 only**.
 
 | Port | What you plug in | Blocks |
 |---|---|---|
-| 2 × motor ports | TT gearmotors with encoders | Motors, Sensors |
+| 2 × motor ports | TT gearmotors with encoders | Motors |
 | 3 × servo ports | 180°, 270° or continuous-rotation servos (4.8–6 V) | Motors |
-| 3-pin header | a Dupont/JR servo (3.3–6 V rated — the header supplies 3.3 V) or a NeoPixel strip | Motors / Lights |
-| 1 × relay port | A device to switch on and off | Motors |
+| 3-pin header | a Dupont/JR servo (3.3–6 V rated — the header supplies 3.3 V) or a NeoPixel strip | Motors / Display & Lights |
+| 1 × relay port | A device to switch on and off | Display & Lights → more |
 | 4 × Jacdac ports | The kit's Jacdac modules (below), or any Jacdac module | Sensors, Buttons |
 | 5-pin header | Up to 3 extra on/off signals | Sensors → more |
-| 4-pin header | I2C devices (use the micro:bit's own I2C blocks), or a NeoPixel strip | — / Lights |
-| Battery | 1S LiPo, charges over USB | Sensors |
+| 4-pin header | I2C devices (use the micro:bit's own I2C blocks), or a NeoPixel strip | — / Display & Lights |
+| Battery | 1S LiPo, charges over USB | Sensors → more |
 
 > The Jacdac ports are powered from the board's battery. Plug in Jacdac modules,
 > but don't connect a second power source to them, such as another breakout board
@@ -40,9 +40,9 @@ The FIFA board works with **micro:bit V2 only**.
 
 1. Open [makecode.microbit.org](https://makecode.microbit.org/)
 2. Click **Extensions** under the gearwheel menu
-3. Search for `https://github.com/Forward-Education/pxt-fwd-fifa` and import
+3. Search for `https://github.com/Forward-Education/pxt-dep-mauritania` and import
 
-The **Motors**, **Lights**, **Sensors** and **Buttons** categories appear in the
+The **Motors**, **Display & Lights**, **Sensors** and **Buttons** categories appear in the
 toolbox, with blocks for every device in the kit. This is the only extension a kit
 project needs.
 
@@ -59,8 +59,8 @@ green while the battery is healthy and red when it's low.
 ```blocks
 input.onButtonPressed(Button.A, function () {
     for (let i = 0; i < 4; i++) {
-        fwdMotors.driveFor(FwdFifaDirection.Forward, 30, FwdFifaMoveUnit.Cm)
-        fwdMotors.turnFor(FwdFifaTurn.Right, 90)
+        fwdMotors.driveFor(FwdDepDirection.Forward, 30, FwdDepMoveUnit.Cm)
+        fwdMotors.turnFor(FwdDepTurn.Right, 90)
     }
 })
 fwdLights.initStrip(8)
@@ -85,23 +85,28 @@ is plugged in.
 
 | Module | Category | Example block |
 |---|---|---|
-| Line sensor | Sensors | `line1 is on` |
-| Sonar (distance) | Sensors | `sonar1 distance (m)` |
+| Line sensor | Sensors | `line1 detects a line` |
+| Sonar (distance) | Sensors | `sonar1 distance (cm)` |
 | Colour sensor | Sensors | `color1 red %` |
 | Soil moisture | Sensors | `moisture1 moisture level (%)` |
-| Rotary dial | Buttons | `on dial1 rotated ↻` |
+| Rotary dial | Buttons | `on dial1 rotated ↻`, `reset dial1 position` |
 | D-pad | Buttons | `on dpad1 up pressed` |
-| LCD screen | Sensors | `print string "Hello" on line 1 of lcd1` |
+| LCD screen | Display & Lights | `print text "Hello" on line 1 of lcd1` |
 
 ```sig
-fwdSensors.sonar1.distance()
+fwdSensors.sonarDistanceCm(fwdSensors.sonar1)
 ```
-The distance the sonar measures, in metres.
+The distance the sonar measures, in centimetres, as a whole number.
 
 ```sig
-fwdSensors.line1.isLineSensorState(fwdEnums.OnOff.On)
+fwdSensors.sonarIsPastCm(fwdSensors.sonar1, fwdEnums.OverUnder.Under, 20)
 ```
-Whether the line sensor sees a line.
+True when the sonar distance is over or under a number of centimetres.
+
+```sig
+fwdSensors.lineDetected(fwdSensors.line1)
+```
+True when the line sensor detects a line, false when it does not.
 
 ```sig
 fwdSensors.color1.color(fwdSensors.RedGreenBlue.Red)
@@ -114,9 +119,16 @@ fwdSensors.moisture1.moistureLevel()
 The soil moisture, as a percentage.
 
 ```sig
-fwdButtons.dial1.position()
+fwdButtons.dialPosition(fwdButtons.dial1)
 ```
-How far the dial has been turned.
+How far the dial has been turned, in clicks: clockwise adds 1, anticlockwise
+takes 1 away.
+
+```sig
+fwdButtons.resetDial(fwdButtons.dial1)
+```
+Set the dial's position back to 0. There is also **set dial position to**, to
+start from any number. If a dial is unplugged and plugged back in, reset it again.
 
 ```sig
 fwdSensors.dpad1.fwdOnPressed(FwdDpadDirection.Up, function () {})
@@ -124,9 +136,9 @@ fwdSensors.dpad1.fwdOnPressed(FwdDpadDirection.Up, function () {})
 Runs when a D-pad direction is pressed.
 
 ```sig
-fwdSensors.lcd1.printLineString("Hello", 1)
+depDisplay.lcdPrintLineString("Hello", 1, fwdSensors.lcd1)
 ```
-Shows text on a line of the LCD screen.
+Shows text on a line of the LCD screen. The LCD blocks are in **Display & Lights**.
 
 ### Driving
 
@@ -134,18 +146,18 @@ These blocks use the encoders to travel a measured distance, so the robot goes
 the same distance whether the battery is full or nearly flat.
 
 ```sig
-fwdMotors.driveFor(FwdFifaDirection.Forward, 20, FwdFifaMoveUnit.Cm)
+fwdMotors.driveFor(FwdDepDirection.Forward, 20, FwdDepMoveUnit.Cm)
 ```
 Drive both motors a set distance, then stop — in centimetres, wheel rotations
 or seconds. The program waits until the robot has finished moving.
 
 ```sig
-fwdMotors.turnFor(FwdFifaTurn.Right, 90)
+fwdMotors.turnFor(FwdDepTurn.Right, 90)
 ```
 Turn the robot on the spot by a number of degrees, then stop.
 
 ```sig
-fwdMotors.startDriving(FwdFifaDirection.Forward)
+fwdMotors.startDriving(FwdDepDirection.Forward)
 ```
 Start driving and keep going until told to stop.
 
@@ -186,7 +198,7 @@ far, make it smaller; if they stop short, make it bigger. To tune it: turn
 ### Motors
 
 ```sig
-fwdMotors.setMotorSpeed(FwdFifaMotor.M1, 50)
+fwdMotors.setMotorSpeed(FwdDepMotor.M1, 50)
 ```
 Run a motor at a speed from `-100` to `100` %. Positive is forward.
 
@@ -200,14 +212,14 @@ fwdMotors.tank(50, 50)
 Run both motors at once (tank drive): left = motor 2, right = motor 1.
 
 ```sig
-fwdMotors.setReversed(FwdFifaMotor.M2, true)
+fwdMotors.setReversed(FwdDepMotor.M2, true)
 ```
 Reverse which way a motor turns for "forward". Motor 2 starts reversed, which
 is right for the kit car. If you build something else and a motor runs
 backwards, change it here.
 
 ```sig
-fwdMotors.stopMotor(FwdFifaMotor.M1, FwdFifaStopMode.Brake)
+fwdMotors.stopMotor(FwdDepMotor.M1, FwdDepStopMode.Brake)
 ```
 Stop a motor, braking (short the windings) or coasting (freewheel).
 
@@ -218,8 +230,12 @@ Stop both motors (brake).
 
 ### Servos and relay
 
+In **Motors**, the black servos that plug into the servo ports are under
+**Jacdac Servos (black)**, and the blue servo with a Dupont plug is under
+**Header Servo (blue)**. The relay is under **Display & Lights → more**.
+
 ```sig
-fwdMotors.servoPort1.setType(FwdFifaServoType.Positional180)
+fwdMotors.servoPort1.setType(FwdDepServoType.Positional180)
 ```
 Tell the board what kind of servo is on a servo port: a **180° servo** (most 9 g
 servos), a **270° servo**, or a **continuous rotation servo**. The port starts as
@@ -247,7 +263,7 @@ The 3-pin header takes a servo plug directly (signal on P2). The header supplies
 **3.3 V**, so use a servo rated for 3.3–6 V. One servo only.
 
 ```sig
-fwdMotors.setHeaderServoType(FwdFifaServoType.Positional180)
+fwdMotors.setHeaderServoType(FwdDepServoType.Positional180)
 ```
 ```sig
 fwdMotors.setHeaderServoAngle(90)
@@ -272,20 +288,20 @@ Switch the relay port on or off.
 ### Encoders
 
 The motors count how far they have turned, so your program can drive a set
-distance or measure speed.
+distance or measure speed. These blocks are in **Motors**.
 
 ```sig
-fwdSensors.encoderCount(FwdFifaEncoder.M1)
+fwdSensors.encoderCount(FwdDepEncoder.M1)
 ```
 The encoder count for a motor since reset. Forward counts up.
 
 ```sig
-fwdSensors.resetEncoder(FwdFifaEncoder.M1)
+fwdSensors.resetEncoder(FwdDepEncoder.M1)
 ```
 Reset a motor's encoder count to zero.
 
 ```sig
-fwdSensors.speedRPM(FwdFifaEncoder.M1)
+fwdSensors.speedRPM(FwdDepEncoder.M1)
 ```
 The motor speed in revolutions per minute of the output shaft.
 
@@ -297,6 +313,8 @@ is right for the motors in the kit — you only need this block if you fit
 motors with a different gearbox.
 
 ### Battery
+
+Under **Sensors → more**.
 
 ```sig
 fwdSensors.batteryVoltage()
@@ -340,7 +358,7 @@ NeoPixel blocks drive a strip plugged into the 3-pin header, or into the
 4-pin header.
 
 ```sig
-fwdLights.initStrip(8, FwdFifaStripHeader.ThreePin)
+fwdLights.initStrip(8, FwdDepStripHeader.ThreePin)
 ```
 Set up the strip and choose the header it is plugged into. Brightness starts at
 25 % so that a long strip stays inside the header's power budget.
@@ -380,7 +398,7 @@ Set the strip brightness, 0–255.
 ```sig
 fwdLights.rgb(255, 128, 0)
 ```
-Make a color from red/green/blue parts (under Lights → more).
+Make a color from red/green/blue parts (under Display & Lights → more).
 
 > The three headers share about half an amp. That lights roughly 8 pixels at
 > full-brightness white, or around 30 at the default brightness. Going over
@@ -391,17 +409,17 @@ Make a color from red/green/blue parts (under Lights → more).
 Three extra on/off signals, under **Sensors → more**.
 
 ```sig
-fwdSensors.expanderWrite(FwdFifaExpanderPin.P1, 1)
+fwdSensors.expanderWrite(FwdDepExpanderPin.P1, 1)
 ```
 Set a header pin high or low (makes it an output).
 
 ```sig
-fwdSensors.expanderRead(FwdFifaExpanderPin.P1)
+fwdSensors.expanderRead(FwdDepExpanderPin.P1)
 ```
 Read a header pin (makes it an input).
 
 ```sig
-fwdSensors.expanderPullUp(FwdFifaExpanderPin.P1, true)
+fwdSensors.expanderPullUp(FwdDepExpanderPin.P1, true)
 ```
 Turn the internal pull-up on or off for a header pin. Current boards have
 pull-ups built in that are always on, so an unconnected pin reads 1 and this
@@ -420,7 +438,7 @@ This repository can be added as an **extension** in MakeCode:
 - open [https://makecode.microbit.org/](https://makecode.microbit.org/)
 - click on **New Project**
 - click on **Extensions** under the gearwheel menu
-- search for **https://github.com/Forward-Education/pxt-fwd-fifa** and import
+- search for **https://github.com/Forward-Education/pxt-dep-mauritania** and import
 
 ## Edit this project
 
@@ -428,7 +446,7 @@ To edit this repository in MakeCode:
 
 - open [https://makecode.microbit.org/](https://makecode.microbit.org/)
 - click on **Import** then click on **Import URL**
-- paste **https://github.com/Forward-Education/pxt-fwd-fifa** and click import
+- paste **https://github.com/Forward-Education/pxt-dep-mauritania** and click import
 
 #### Metadata (used for search, rendering)
 

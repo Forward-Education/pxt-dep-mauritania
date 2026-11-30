@@ -23,7 +23,7 @@
  * sample to budget the interrupt rate.
  */
 
-enum FwdFifaEncoder {
+enum FwdDepEncoder {
     //% block="motor 1"
     M1 = 1,
     //% block="motor 2"
@@ -92,6 +92,7 @@ namespace fwdSensors {
      * @param counts encoder counts per output-shaft revolution
      */
     //% group="Encoders"
+    //% blockNamespace=fwdMotors
     //% block="set encoder counts per revolution to $counts"
     //% blockId=fwd_fifa_encoder_set_cpr
     //% counts.defl=1680
@@ -115,10 +116,11 @@ namespace fwdSensors {
      * @param encoder which motor's encoder
      */
     //% group="Encoders"
+    //% blockNamespace=fwdMotors
     //% block="$encoder encoder count"
     //% blockId=fwd_fifa_encoder_count
     //% weight=99
-    export function encoderCount(encoder: FwdFifaEncoder): number {
+    export function encoderCount(encoder: FwdDepEncoder): number {
         ensureInit()
         return _counts[encoder]
     }
@@ -129,10 +131,11 @@ namespace fwdSensors {
      * @param encoder which motor's encoder
      */
     //% group="Encoders"
+    //% blockNamespace=fwdMotors
     //% block="$encoder speed (rpm)"
     //% blockId=fwd_fifa_encoder_rpm
     //% weight=98
-    export function speedRPM(encoder: FwdFifaEncoder): number {
+    export function speedRPM(encoder: FwdDepEncoder): number {
         ensureInit()
         return _lastRpm[encoder]
     }
@@ -142,10 +145,11 @@ namespace fwdSensors {
      * @param encoder which motor's encoder
      */
     //% group="Encoders"
+    //% blockNamespace=fwdMotors
     //% block="reset $encoder encoder"
     //% blockId=fwd_fifa_encoder_reset
     //% weight=97
-    export function resetEncoder(encoder: FwdFifaEncoder): void {
+    export function resetEncoder(encoder: FwdDepEncoder): void {
         ensureInit()
         _counts[encoder] = 0
         _lastCount[encoder] = 0
