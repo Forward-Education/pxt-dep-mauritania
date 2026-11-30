@@ -15,7 +15,7 @@
  * by the hardware (header = 3.3 V, so use 3.3-6 V rated servos there).
  */
 
-enum FwdFifaServoType {
+enum FwdDepServoType {
     //% block="180° servo"
     Positional180 = 180,
     //% block="270° servo"
@@ -26,11 +26,11 @@ enum FwdFifaServoType {
 
 namespace fwdMotors {
     // [minPulse µs, maxPulse µs, minAngle °, maxAngle °]
-    export function _servoRange(type: FwdFifaServoType): number[] {
+    export function _servoRange(type: FwdDepServoType): number[] {
         switch (type) {
-            case FwdFifaServoType.Positional180:
+            case FwdDepServoType.Positional180:
                 return [500, 2500, 0, 180]
-            case FwdFifaServoType.Continuous:
+            case FwdDepServoType.Continuous:
                 return [1000, 2000, -100, 100]
             default:
                 return [600, 2500, 0, 270]
@@ -38,7 +38,7 @@ namespace fwdMotors {
     }
 
     /** Pulse (µs) for an angle on a positional servo of the given type. */
-    export function _servoPulseForAngle(type: FwdFifaServoType, angle: number): number {
+    export function _servoPulseForAngle(type: FwdDepServoType, angle: number): number {
         const r = _servoRange(type)
         const a = Math.constrain(angle, r[2], r[3])
         return Math.round(r[0] + ((a - r[2]) * (r[1] - r[0])) / (r[3] - r[2]))
@@ -53,12 +53,12 @@ namespace fwdMotors {
     /**
      * The servo plugged into the 3-pin header (J7, signal on P2, 3.3 V).
      */
-    export class FwdFifaHeaderServo {
-        private _type: FwdFifaServoType
+    export class FwdDepHeaderServo {
+        private _type: FwdDepServoType
         private _pin: AnalogPin
 
         constructor() {
-            this._type = FwdFifaServoType.Positional180
+            this._type = FwdDepServoType.Positional180
             this._pin = AnalogPin.P2
         }
 
@@ -66,7 +66,7 @@ namespace fwdMotors {
          * Tell the board what kind of servo is plugged into the 3-pin header.
          * @param type the servo type
          */
-        setType(type: FwdFifaServoType): void {
+        setType(type: FwdDepServoType): void {
             this._type = type
         }
 
@@ -75,7 +75,7 @@ namespace fwdMotors {
          * @param angle target angle in degrees
          */
         setAngle(angle: number): void {
-            if (this._type == FwdFifaServoType.Continuous) {
+            if (this._type == FwdDepServoType.Continuous) {
                 // on a continuous servo "angle" makes no sense; treat as stop
                 pins.servoSetPulse(this._pin, 1500)
                 return
@@ -101,18 +101,18 @@ namespace fwdMotors {
     }
 
     //% whenUsed
-    export const headerServo = new FwdFifaHeaderServo()
+    export const headerServo = new FwdDepHeaderServo()
 
     // ---- block-friendly wrappers (fixedInstance dropdown not needed: one header) ----
 
     /**
      * Tell the board what kind of servo is plugged into the 3-pin header.
      */
-    //% group="Servo Ports"
+    //% group="Header Servo (blue)"
     //% block="header servo is a $type"
     //% blockId=fwd_fifa_header_servo_type_fn
     //% weight=75
-    export function setHeaderServoType(type: FwdFifaServoType): void {
+    export function setHeaderServoType(type: FwdDepServoType): void {
         headerServo.setType(type)
     }
 
@@ -120,7 +120,7 @@ namespace fwdMotors {
      * Move the header servo (3-pin header, P2) to an angle.
      * @param angle target angle in degrees
      */
-    //% group="Servo Ports"
+    //% group="Header Servo (blue)"
     //% block="set header servo to $angle °"
     //% blockId=fwd_fifa_header_servo_angle_fn
     //% angle.min=0 angle.max=270 angle.defl=90
@@ -133,7 +133,7 @@ namespace fwdMotors {
      * Run a continuous-rotation servo on the 3-pin header at a speed.
      * @param speed -100 (full reverse) to 100 (full forward)
      */
-    //% group="Servo Ports"
+    //% group="Header Servo (blue)"
     //% block="run header servo at $speed \\%"
     //% blockId=fwd_fifa_header_servo_run_fn
     //% speed.shadow="speedPicker"
@@ -145,7 +145,7 @@ namespace fwdMotors {
     /**
      * Stop driving the header servo (release / stop turning).
      */
-    //% group="Servo Ports"
+    //% group="Header Servo (blue)"
     //% block="release header servo"
     //% blockId=fwd_fifa_header_servo_release_fn
     //% weight=72

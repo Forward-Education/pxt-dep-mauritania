@@ -6,7 +6,7 @@
  * client re-programs the min/max pulse registers (writable, `.fixed = 0` in the
  * firmware profile) for the selected servo type and rescales angles/speeds onto
  * the brain's fixed 0-270° register range, so 180°, 270° and continuous-rotation
- * servos all work without a firmware change. Roles share the "fifaBrain/" prefix so the role manager
+ * servos all work without a firmware change. Roles share the "depBrain/" prefix so the role manager
  * groups them onto one physical device, and ?srvo=N pins each role to the
  * Nth servo service on that device (same pattern as fwd-servo-base).
  *
@@ -19,8 +19,8 @@
 
 namespace fwdMotors {
     //% fixedInstances
-    export class FwdFifaServoClient extends modules.ServoClient {
-        private _type: FwdFifaServoType = FwdFifaServoType.Positional270
+    export class FwdDepServoClient extends modules.ServoClient {
+        private _type: FwdDepServoType = FwdDepServoType.Positional270
         private _typeSent: boolean = false
 
         constructor(role: string) {
@@ -31,11 +31,11 @@ namespace fwdMotors {
          * Tell the board what kind of servo is plugged into this port.
          * @param type the servo type
          */
-        //% group="Servo Ports"
+        //% group="Jacdac Servos (black)"
         //% block="$this is a $type"
         //% blockId=fwd_fifa_servo_set_type
         //% weight=90
-        setType(type: FwdFifaServoType): void {
+        setType(type: FwdDepServoType): void {
             if (type != this._type) {
                 this._type = type
                 this._typeSent = false
@@ -67,14 +67,14 @@ namespace fwdMotors {
          * Move this servo port to an angle (180° or 270° servos).
          * @param angle target angle in degrees
          */
-        //% group="Servo Ports"
+        //% group="Jacdac Servos (black)"
         //% block="set $this to $angle °"
         //% blockId=fwd_fifa_servo_set_angle
         //% angle.min=0 angle.max=270 angle.defl=135
         //% weight=89
         setAngle(angle: number): void {
             this.applyType()
-            if (this._type == FwdFifaServoType.Continuous) {
+            if (this._type == FwdDepServoType.Continuous) {
                 super.setAngle(135) // mid-scale = 1500 µs = stop
                 return
             }
@@ -86,7 +86,7 @@ namespace fwdMotors {
          * Run this servo port at a speed (continuous rotation servos).
          * @param speed -100 (full reverse) to 100 (full forward)
          */
-        //% group="Servo Ports"
+        //% group="Jacdac Servos (black)"
         //% block="run $this at $speed \\%"
         //% blockId=fwd_fifa_servo_run
         //% speed.shadow="speedPicker"
@@ -106,30 +106,32 @@ namespace fwdMotors {
          * Stop driving this servo port. A positional servo stops holding
          * (saves battery); a continuous servo stops turning.
          */
-        //% group="Servo Ports"
+        //% group="Jacdac Servos (black)"
         //% block="release $this"
         //% blockId=fwd_fifa_servo_release
         //% weight=87
         release(): void {
-            if (this._type == FwdFifaServoType.Continuous) super.setAngle(135)
+            if (this._type == FwdDepServoType.Continuous) super.setAngle(135)
             this.setEnabled(false)
         }
     }
 
     //% fixedInstance whenUsed block="servo port 1"
-    export const servoPort1 = new FwdFifaServoClient("fifaBrain/servo1?srvo=0")
+    export const servoPort1 = new FwdDepServoClient("depBrain/servo1?srvo=0")
     //% fixedInstance whenUsed block="servo port 2"
-    export const servoPort2 = new FwdFifaServoClient("fifaBrain/servo2?srvo=1")
+    export const servoPort2 = new FwdDepServoClient("depBrain/servo2?srvo=1")
     //% fixedInstance whenUsed block="servo port 3"
-    export const servoPort3 = new FwdFifaServoClient("fifaBrain/servo3?srvo=2")
+    export const servoPort3 = new FwdDepServoClient("depBrain/servo3?srvo=2")
 
-    const _relay = new modules.RelayClient("fifaBrain/relay")
+    const _relay = new modules.RelayClient("depBrain/relay")
 
     /**
      * Switch the relay port on or off.
      * @param on true to energize the relay output
      */
     //% group="Relay Port"
+    //% blockNamespace=depDisplay
+    //% advanced=true
     //% block="set relay port $on"
     //% blockId=fwd_fifa_relay_set
     //% on.shadow="toggleOnOff"
@@ -140,7 +142,7 @@ namespace fwdMotors {
 }
 
 namespace fwdSensors {
-    const _battery = new modules.DcVoltageMeasurementClient("fifaBrain/battery")
+    const _battery = new modules.DcVoltageMeasurementClient("depBrain/battery")
 
     /**
      * Whether the onboard Jacdac brain has bound its battery role (internal —
@@ -162,6 +164,7 @@ namespace fwdSensors {
      * The battery voltage in volts, measured by the onboard brain.
      */
     //% group="Battery"
+    //% advanced=true
     //% block="battery voltage (V)"
     //% blockId=fwd_fifa_battery_voltage
     //% weight=79
@@ -174,6 +177,7 @@ namespace fwdSensors {
      * 4.2 V = 100%).
      */
     //% group="Battery"
+    //% advanced=true
     //% block="battery level (\\%)"
     //% blockId=fwd_fifa_battery_level
     //% weight=78

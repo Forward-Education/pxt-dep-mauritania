@@ -26,7 +26,7 @@
  * Pure TypeScript over pins.i2c — no native code required.
  */
 
-enum FwdFifaExpanderPin {
+enum FwdDepExpanderPin {
     //% block="pin 1"
     P1 = 0, // MCP23017 GPA0 / XL9555 P00
     //% block="pin 2"
@@ -186,7 +186,7 @@ namespace fwdSensors {
     //% blockId=fwd_fifa_expander_write
     //% value.min=0 value.max=1 value.defl=1
     //% weight=99
-    export function expanderWrite(pin: FwdFifaExpanderPin, value: number): void {
+    export function expanderWrite(pin: FwdDepExpanderPin, value: number): void {
         if (chip() === CHIP_NONE) return
         const bit = 1 << pin
         if (value) _out |= bit
@@ -207,7 +207,7 @@ namespace fwdSensors {
     //% advanced=true
     //% blockId=fwd_fifa_expander_read
     //% weight=98
-    export function expanderRead(pin: FwdFifaExpanderPin): number {
+    export function expanderRead(pin: FwdDepExpanderPin): number {
         if (chip() === CHIP_NONE) return 0
         const bit = 1 << pin
         _dir |= bit
@@ -229,7 +229,7 @@ namespace fwdSensors {
     //% blockId=fwd_fifa_expander_pullup
     //% on.shadow="toggleOnOff" on.defl=true
     //% weight=97
-    export function expanderPullUp(pin: FwdFifaExpanderPin, on: boolean): void {
+    export function expanderPullUp(pin: FwdDepExpanderPin, on: boolean): void {
         if (chip() !== CHIP_MCP23017) return // XL9555: nothing to switch
         const bit = 1 << pin
         if (on) _pu |= bit

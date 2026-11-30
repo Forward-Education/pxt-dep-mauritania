@@ -19,14 +19,14 @@
  * moves to a C++ shim the cap can be raised without changing this API.
  */
 
-enum FwdFifaDirection {
+enum FwdDepDirection {
     //% block="forward"
     Forward = 1,
     //% block="backward"
     Backward = -1,
 }
 
-enum FwdFifaMoveUnit {
+enum FwdDepMoveUnit {
     //% block="cm"
     Cm = 0,
     //% block="rotations"
@@ -35,7 +35,7 @@ enum FwdFifaMoveUnit {
     Seconds = 2,
 }
 
-enum FwdFifaTurn {
+enum FwdDepTurn {
     //% block="left"
     Left = -1,
     //% block="right"
@@ -130,19 +130,19 @@ namespace fwdMotors {
     //% value.defl=20
     //% weight=99
     export function driveFor(
-        direction: FwdFifaDirection,
+        direction: FwdDepDirection,
         value: number,
-        unit: FwdFifaMoveUnit
+        unit: FwdDepMoveUnit
     ): void {
         if (value <= 0) return
-        if (unit === FwdFifaMoveUnit.Seconds) {
+        if (unit === FwdDepMoveUnit.Seconds) {
             startDriving(direction)
             basic.pause(Math.round(value * 1000))
             stopDriving()
             return
         }
         const perUnit =
-            unit === FwdFifaMoveUnit.Rotations
+            unit === FwdDepMoveUnit.Rotations
                 ? fwdSensors._countsPerRevolution()
                 : countsPerCm()
         runCounts(direction, direction, Math.round(value * perUnit))
@@ -160,7 +160,7 @@ namespace fwdMotors {
     //% blockId=fwd_fifa_turn_for
     //% degrees.min=1 degrees.max=360 degrees.defl=90
     //% weight=98
-    export function turnFor(direction: FwdFifaTurn, degrees: number): void {
+    export function turnFor(direction: FwdDepTurn, degrees: number): void {
         if (degrees <= 0) return
         // Each wheel travels along the pivot circle of diameter = track width.
         const cmPerDegree = (Math.PI * _wheelSpacingCm) / 360
@@ -177,7 +177,7 @@ namespace fwdMotors {
     //% block="start driving $direction"
     //% blockId=fwd_fifa_start_driving
     //% weight=97
-    export function startDriving(direction: FwdFifaDirection): void {
+    export function startDriving(direction: FwdDepDirection): void {
         tank(_driveSpeed * direction, _driveSpeed * direction)
     }
 
@@ -200,12 +200,12 @@ namespace fwdMotors {
     function runCounts(dirLeft: number, dirRight: number, target: number): void {
         if (target <= 0) return
         const speed = _driveSpeed
-        const start1 = fwdSensors.encoderCount(FwdFifaEncoder.M1)
-        const start2 = fwdSensors.encoderCount(FwdFifaEncoder.M2)
+        const start1 = fwdSensors.encoderCount(FwdDepEncoder.M1)
+        const start2 = fwdSensors.encoderCount(FwdDepEncoder.M2)
 
         // motor 1 = right wheel, motor 2 = left wheel (see motors.ts)
-        setMotorSpeed(FwdFifaMotor.M1, speed * dirRight)
-        setMotorSpeed(FwdFifaMotor.M2, speed * dirLeft)
+        setMotorSpeed(FwdDepMotor.M1, speed * dirRight)
+        setMotorSpeed(FwdDepMotor.M2, speed * dirLeft)
 
         // Generous safety net: 3x the expected time, plus a second of slack.
         const expectedMs = Math.idiv(
@@ -220,8 +220,8 @@ namespace fwdMotors {
         let appliedSpeed = speed
 
         while (true) {
-            const d1 = Math.abs(fwdSensors.encoderCount(FwdFifaEncoder.M1) - start1)
-            const d2 = Math.abs(fwdSensors.encoderCount(FwdFifaEncoder.M2) - start2)
+            const d1 = Math.abs(fwdSensors.encoderCount(FwdDepEncoder.M1) - start1)
+            const d2 = Math.abs(fwdSensors.encoderCount(FwdDepEncoder.M2) - start2)
             const progress = Math.idiv(d1 + d2, 2)
             if (progress >= target) break
 
@@ -254,8 +254,8 @@ namespace fwdMotors {
             if (trim !== appliedTrim || cur !== appliedSpeed) {
                 appliedTrim = trim
                 appliedSpeed = cur
-                setMotorSpeed(FwdFifaMotor.M1, (cur - trim) * dirRight)
-                setMotorSpeed(FwdFifaMotor.M2, (cur + trim) * dirLeft)
+                setMotorSpeed(FwdDepMotor.M1, (cur - trim) * dirRight)
+                setMotorSpeed(FwdDepMotor.M2, (cur + trim) * dirLeft)
             }
             basic.pause(LOOP_MS)
         }

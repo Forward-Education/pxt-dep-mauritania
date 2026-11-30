@@ -18,14 +18,14 @@
  * PWM period 50 µs (20 kHz, above audible).
  */
 
-enum FwdFifaMotor {
+enum FwdDepMotor {
     //% block="motor 1"
     M1 = 1,
     //% block="motor 2"
     M2 = 2,
 }
 
-enum FwdFifaStopMode {
+enum FwdDepStopMode {
     //% block="brake"
     Brake = 0,
     //% block="coast"
@@ -40,8 +40,8 @@ namespace fwdMotors {
         in2: AnalogPin
     }
 
-    function motorPins(motor: FwdFifaMotor): MotorPins {
-        return motor === FwdFifaMotor.M1
+    function motorPins(motor: FwdDepMotor): MotorPins {
+        return motor === FwdDepMotor.M1
             ? { in1: AnalogPin.P13, in2: AnalogPin.P14 }
             : { in1: AnalogPin.P15, in2: AnalogPin.P16 }
     }
@@ -84,11 +84,11 @@ namespace fwdMotors {
     //% blockId=fwd_fifa_motor_set_speed
     //% speed.min=-100 speed.max=100 speed.defl=50
     //% weight=99
-    export function setMotorSpeed(motor: FwdFifaMotor, speed: number): void {
+    export function setMotorSpeed(motor: FwdDepMotor, speed: number): void {
         speed = Math.constrain(speed, -100, 100)
         const p = motorPins(motor)
         if (speed === 0) {
-            stopMotor(motor, FwdFifaStopMode.Brake)
+            stopMotor(motor, FwdDepStopMode.Brake)
             return
         }
         fwdMotors._direction[motor] = speed > 0 ? 1 : -1
@@ -116,7 +116,7 @@ namespace fwdMotors {
     //% blockId=fwd_fifa_motor_set_reversed
     //% reversed.shadow="toggleYesNo"
     //% weight=90
-    export function setReversed(motor: FwdFifaMotor, reversed: boolean): void {
+    export function setReversed(motor: FwdDepMotor, reversed: boolean): void {
         _reversed[motor] = reversed
     }
 
@@ -131,12 +131,12 @@ namespace fwdMotors {
     //% expandableArgumentMode="toggle"
     //% weight=98
     export function stopMotor(
-        motor: FwdFifaMotor,
-        mode: FwdFifaStopMode = FwdFifaStopMode.Brake
+        motor: FwdDepMotor,
+        mode: FwdDepStopMode = FwdDepStopMode.Brake
     ): void {
         const p = motorPins(motor)
         fwdMotors._driven[motor] = false
-        if (mode === FwdFifaStopMode.Brake) {
+        if (mode === FwdDepStopMode.Brake) {
             digitalHigh(p.in1)
             digitalHigh(p.in2)
         } else {
@@ -157,8 +157,8 @@ namespace fwdMotors {
     //% right.min=-100 right.max=100 right.defl=50
     //% weight=97
     export function tank(left: number, right: number): void {
-        setMotorSpeed(FwdFifaMotor.M2, left)
-        setMotorSpeed(FwdFifaMotor.M1, right)
+        setMotorSpeed(FwdDepMotor.M2, left)
+        setMotorSpeed(FwdDepMotor.M1, right)
     }
 
     /**
@@ -169,7 +169,7 @@ namespace fwdMotors {
     //% blockId=fwd_fifa_motor_stop_all
     //% weight=96
     export function stopAll(): void {
-        stopMotor(FwdFifaMotor.M1, FwdFifaStopMode.Brake)
-        stopMotor(FwdFifaMotor.M2, FwdFifaStopMode.Brake)
+        stopMotor(FwdDepMotor.M1, FwdDepStopMode.Brake)
+        stopMotor(FwdDepMotor.M2, FwdDepStopMode.Brake)
     }
 }

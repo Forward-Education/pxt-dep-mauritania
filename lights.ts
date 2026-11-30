@@ -22,7 +22,7 @@
 /**
  * Which header the NeoPixel strip is plugged into.
  */
-enum FwdFifaStripHeader {
+enum FwdDepStripHeader {
     //% block="3-pin header"
     ThreePin = 0,
     //% block="4-pin header"
@@ -67,13 +67,14 @@ namespace fwdLights {
      * @param header the 3-pin header (default) or the 4-pin header
      */
     //% group="NeoPixels"
+    //% blockNamespace=depDisplay
     //% block="set up NeoPixel strip on $header with $numPixels pixels"
     //% blockId=fwd_fifa_strip_setup
     //% numPixels.min=1 numPixels.max=64 numPixels.defl=8
-    //% header.defl=FwdFifaStripHeader.ThreePin
+    //% header.defl=FwdDepStripHeader.ThreePin
     //% weight=99
-    export function initStrip(numPixels: number, header: FwdFifaStripHeader = FwdFifaStripHeader.ThreePin): void {
-        _pin = header == FwdFifaStripHeader.FourPin ? DigitalPin.P20 : DigitalPin.P2
+    export function initStrip(numPixels: number, header: FwdDepStripHeader = FwdDepStripHeader.ThreePin): void {
+        _pin = header == FwdDepStripHeader.FourPin ? DigitalPin.P20 : DigitalPin.P2
         _numPixels = Math.constrain(numPixels | 0, 1, 64)
         _buf = pins.createBuffer(_numPixels * 3)
         apply()
@@ -91,6 +92,7 @@ namespace fwdLights {
      * @param color the color to show
      */
     //% group="NeoPixels"
+    //% blockNamespace=depDisplay
     //% block="set all pixels to $color"
     //% blockId=fwd_fifa_strip_set_all
     //% color.shadow="colorNumberPicker"
@@ -107,6 +109,7 @@ namespace fwdLights {
      * @param color the color to show
      */
     //% group="NeoPixels"
+    //% blockNamespace=depDisplay
     //% block="set pixel $index to $color"
     //% blockId=fwd_fifa_strip_set_pixel
     //% index.min=0 index.max=63
@@ -124,6 +127,7 @@ namespace fwdLights {
      * @param brightness brightness from 0 (off) to 255 (full)
      */
     //% group="NeoPixels"
+    //% blockNamespace=depDisplay
     //% block="set strip brightness to $brightness"
     //% blockId=fwd_fifa_strip_brightness
     //% brightness.min=0 brightness.max=255 brightness.defl=64
@@ -138,6 +142,7 @@ namespace fwdLights {
      * Turn all pixels off.
      */
     //% group="NeoPixels"
+    //% blockNamespace=depDisplay
     //% block="turn all pixels off"
     //% blockId=fwd_fifa_strip_clear
     //% weight=95
@@ -152,6 +157,7 @@ namespace fwdLights {
      * @param positions how many positions to rotate by
      */
     //% group="NeoPixels"
+    //% blockNamespace=depDisplay
     //% block="rotate pixels by $positions"
     //% blockId=fwd_fifa_strip_rotate
     //% positions.defl=1
@@ -179,6 +185,7 @@ namespace fwdLights {
      * @param blue blue part, 0-255
      */
     //% group="NeoPixels"
+    //% blockNamespace=depDisplay
     //% block="red $red green $green blue $blue"
     //% blockId=fwd_fifa_strip_rgb
     //% red.min=0 red.max=255 green.min=0 green.max=255 blue.min=0 blue.max=255
