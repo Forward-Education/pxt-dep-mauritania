@@ -1,6 +1,6 @@
 {
     "name": "dep-mauritania",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Digital Education Programme (DEP) Mauritania robotics breakout board for micro:bit V2: encoded DC motors, servos, NeoPixels, GPIO header and Jacdac",
     "license": "MIT",
     "dependencies": {
